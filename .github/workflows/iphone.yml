@@ -22,3 +22,16 @@ jobs:
           path: |
             ios/build/results
             !ios/build/results/settings.xcresult
+  app:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: ios/ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: ios/build/DOL-unsigned.ipa
+          retention-days: 1
