@@ -31,6 +31,8 @@ page() { # page <path> <run>: opens the page and waits for its answer
 page test control
 # A question about the microphone may still stand on the screen.
 xcrun simctl terminate "$phone" com.apple.mobilesafari || true
+xcrun simctl install "$phone" build/derived/Build/Products/Debug-iphonesimulator/DOL.app
+xcrun simctl launch "$phone" app.guard.safari; sleep 5; xcrun simctl io "$phone" screenshot "$out/app.png" >/dev/null 2>&1 || true
 phone_build test-without-building "id=$phone" -resultBundlePath "$out/settings.xcresult" > "$out/settings.log" 2>&1 || { grep -E "error|not found" "$out/settings.log" | head; echo "TURNING ON FAILED"; }
 xcrun xcresulttool export attachments --path "$out/settings.xcresult" --output-path "$out/settings" >/dev/null 2>&1 || true
 xcrun simctl openurl "$phone" "https://www.instagram.com/setup" || true; sleep 8
