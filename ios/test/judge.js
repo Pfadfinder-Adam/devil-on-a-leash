@@ -5,11 +5,13 @@ const dir = process.argv[2]; const bad = []; let good = 0;
 const read = (run) => { try { return JSON.parse(fs.readFileSync(path.join(dir, `result-${run}.json`), 'utf8')); } catch (e) { bad.push(`${run}: no result`); return null; } };
 const is = (name, value, want) => { if (JSON.stringify(value) === JSON.stringify(want)) { good++; console.log('ok', name); } else { bad.push(`${name}: ${JSON.stringify(value)}, wanted ${JSON.stringify(want)}`); } };
 const openAll = (run, o) => { for (const [k, v] of Object.entries(o)) is(`${run}: ${k} open`, v, 'OPEN'); };
-const hosts = (r) => r.arrived.map((a) => a.to);
+// Safari itself fetches the icons and start pages of sites it knows. The test page never asks for these addresses.
+const hosts = (r) => r.arrived.map((a) => a.to).filter((h) => !/^www\.google\.com\/($|favicon|apple-touch-icon)/.test(h));
 const control = read('control');
 if (control) {
   openAll('control', { ...control.page.open, ...control.page.shut });
   is('control: WebRTC there', control.page.rtc, 'function');
+  for (const f of ['plugin', 'written']) is('control: foreign frame arrives, ' + f, hosts(control).includes('www.facebook.com/' + f), true);
   for (const p of ['/ajax/bz', '/ajax/falco/x', '/logging_client_events']) is('control: report arrives ' + p, hosts(control).includes('www.instagram.com' + p), true);
 }
 for (const run of ['warm', 'cold']) {

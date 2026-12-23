@@ -17,6 +17,7 @@ iOS 18.4 or newer.
 ## Different from Android
 
 - Safari itself applies the block rules. There is no gate of our own and no list of what was blocked.
+- Frames of other sites are kept out by a script in the page, not by a Safari rule.
 - The connection is not cut when you leave Safari.
 - A post with a hidden word can show for a moment before it is covered.
 - Instagram's outgoing links are not cleaned.
@@ -39,6 +40,7 @@ Node 22. The Xcode project needs a Mac, Xcode 26 and [XcodeGen](https://github.c
 | Part | What it does |
 |---|---|
 | make.js | joins the shared scripts, writes the block rules and the manifest |
+| frames.js | keeps frames of other sites empty; Safari's rules cannot |
 | extension/ | the small window, the way of the words into the page, icons |
 | app/, handler/ | the app that iOS needs around an extension |
 | uitest/ | turns the extension on in Settings, like a person |

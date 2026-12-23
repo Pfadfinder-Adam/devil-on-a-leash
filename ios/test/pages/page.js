@@ -20,6 +20,7 @@
     hidden: [...document.querySelectorAll('[data-guard-hidden]')].map((e) => e.id), heard: window.heard,
     data: JSON.parse('{"e":[{"id":1,"caption":{"text":"garden"}},{"id":2,"caption":{"text":"sea"}}]}').e.map((x) => x.id), agent: navigator.userAgent,
   };
+  const written = document.createElement('div'); written.innerHTML = '<iframe src="https://www.facebook.com/written"></iframe>'; document.body.append(written); await wait(1500);
   // The request rules alone, without the page script: a form, a beacon-like form and a script tag do not pass through fetch or XHR.
   const f = document.createElement('iframe'); f.name = 'post'; document.body.append(f);
   const form = document.createElement('form'); form.method = 'post'; form.target = 'post'; form.action = '/logging_client_events'; document.body.append(form); form.submit(); await wait(1500);

@@ -30,20 +30,21 @@ ${fill(asset('words.js'), '/*WORDS*/[]/*END*/', 'DOL_WORDS')}
 }, { once: true, capture: true });\n`;
 const files = {
   'locks.js': fill(asset('locks.js'), '/*REPORTS*/[]/*END*/', JSON.stringify(REPORTS)),
+  'frames.js': fill(fs.readFileSync(path.join(__dirname, 'frames.js'), 'utf8'), '/*ALLOWED*/[]/*END*/', JSON.stringify(ALLOWED)),
   'cookies.js': asset('cookies.js'),
   'words.js': words,
 };
 
-// No rule depends on the order or priority of another: Safari has had errors there.
+// Safari turns an excluded domain into "ignore the rules that follow". So the narrow rules must come first (higher priority), the wide one last.
 const types = ['sub_frame', 'stylesheet', 'script', 'image', 'font', 'xmlhttprequest', 'ping', 'media', 'websocket', 'other'];
 const from = { initiatorDomains: ['instagram.com'], resourceTypes: types };
 const rules = [
-  { condition: { ...from, excludedRequestDomains: ALLOWED } },
-  { condition: { ...from, requestDomains: CLOSED } },
-  ...REPORTS.map((r) => ({ condition: { ...from, urlFilter: `||instagram.com${r}^` } })),
+  { priority: 2, condition: { ...from, requestDomains: CLOSED } },
+  ...REPORTS.map((r) => ({ priority: 2, condition: { ...from, urlFilter: `||instagram.com${r}^` } })),
   // A report address can also stand at the very end; "^" does not match there in every Safari.
-  ...REPORTS.map((r) => ({ condition: { ...from, urlFilter: `||instagram.com${r}|` } })),
-].map((r, i) => ({ id: i + 1, priority: 1, action: { type: 'block' }, ...r }));
+  ...REPORTS.map((r) => ({ priority: 2, condition: { ...from, urlFilter: `||instagram.com${r}|` } })),
+  { priority: 1, condition: { ...from, excludedRequestDomains: ALLOWED } },
+].map((r, i) => ({ id: i + 1, action: { type: 'block' }, ...r }));
 
 const site = ['*://*.instagram.com/*'];
 const frames = { matches: site, all_frames: true, match_origin_as_fallback: true, run_at: 'document_start' };
@@ -57,7 +58,7 @@ const manifest = {
   permissions: ['storage', 'declarativeNetRequest'],
   host_permissions: site,
   content_scripts: [
-    { ...frames, js: ['locks.js', 'cookies.js', 'words.js'], world: 'MAIN' },
+    { ...frames, js: ['locks.js', 'frames.js', 'cookies.js', 'words.js'], world: 'MAIN' },
     { ...frames, js: ['words-bridge.js'] },
   ],
   declarative_net_request: { rule_resources: [{ id: 'gate', enabled: true, path: 'rules.json' }] },
