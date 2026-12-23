@@ -33,7 +33,7 @@ Node 22. The Xcode project needs a Mac, Xcode 26 and [XcodeGen](https://github.c
 |---|---|
 | `node ios/make.js ios/build/extension` | makes the extension from the Android version's scripts and address lists |
 | `node ios/test/extension.test.js ios/build/extension` | tests it in desktop Chromium (needs Playwright) |
-| `cd ios && xcodegen --spec project.yml --project build --project-root .` | makes `ios/build/DOL.xcodeproj` |
+| `cd ios && xcodegen` | makes `ios/DOL.xcodeproj` |
 | `ios/test/simulator.sh` | the whole check in the simulator; only on GitHub, because it changes the computer |
 
 | Part | What it does |

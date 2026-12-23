@@ -2,3 +2,4 @@ build/
 .gradle/
 *.jks
 local.properties
+*.xcodeproj/

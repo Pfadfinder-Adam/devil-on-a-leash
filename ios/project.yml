@@ -1,4 +1,4 @@
-# Xcode project of the iPhone version. Run `node ios/make.js ios/build/extension`, then `xcodegen --spec ios/project.yml`.
+# Xcode project of the iPhone version. Run `node ios/make.js ios/build/extension`, then in ios/ `xcodegen`.
 name: DOL
 options:
   bundleIdPrefix: app.guard.safari
@@ -8,6 +8,7 @@ settings:
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
+    ENABLE_DEBUG_DYLIB: "NO"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
   DOL:

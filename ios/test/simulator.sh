@@ -10,7 +10,9 @@ node make.js build/extension
 # Test copy only: one more script fills the word list, as the small window of the extension would do.
 echo '(globalThis.browser || globalThis.chrome).storage.local.set({ words: "garden" });' > build/extension/test-words.js
 node -e 'const f="build/extension/manifest.json",fs=require("fs"),m=JSON.parse(fs.readFileSync(f));m.content_scripts.push({matches:["*://*.instagram.com/setup"],js:["test-words.js"]});fs.writeFileSync(f,JSON.stringify(m))'
-xcodegen --spec project.yml --project build --project-root .
+xcodegen --spec project.yml
+phone_build() { xcodebuild "$1" -project DOL.xcodeproj -scheme DOL -destination "$2" -derivedDataPath build/derived CODE_SIGN_IDENTITY=- "${@:3}"; }
+phone_build build-for-testing "generic/platform=iOS Simulator" > "$out/build.log" 2>&1 || { grep -E "error|failed" "$out/build.log" | head -30; exit 1; }
 names="www.instagram.com i.instagram.com gateway.instagram.com graph.instagram.com static.cdninstagram.com video.fbcdn.net www.facebook.com connect.facebook.net www.google.com"
 echo "127.0.0.1 $names" | sudo tee -a /etc/hosts >/dev/null
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=DOL test" -keyout "$keys/ca.key" -out "$keys/ca.pem" 2>/dev/null
@@ -22,14 +24,16 @@ phone=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(req
 xcrun simctl boot "$phone"; xcrun simctl bootstatus "$phone" -b >/dev/null
 xcrun simctl keychain "$phone" add-root-cert "$keys/ca.pem"
 page() { # page <path> <run>: opens the page and waits for its answer
-  xcrun simctl openurl "$phone" "https://www.instagram.com/$1?run=$2"
-  for _ in $(seq 60); do [ -f "$out/result-$2.json" ] && break; sleep 2; done
+  xcrun simctl openurl "$phone" "https://www.instagram.com/$1?run=$2" || true
+  for _ in $(seq 40); do [ -f "$out/result-$2.json" ] && break; sleep 2; done
   sleep 1; xcrun simctl io "$phone" screenshot "$out/$2.png" >/dev/null 2>&1 || true
 }
 page test control
-xcodebuild test -project build/DOL.xcodeproj -scheme DOL -destination "id=$phone" -derivedDataPath build/derived -resultBundlePath "$out/settings.xcresult" CODE_SIGN_IDENTITY=- > "$out/xcodebuild.log" 2>&1 || { tail -40 "$out/xcodebuild.log"; echo "TURNING ON FAILED"; }
+# A question about the microphone may still stand on the screen.
+xcrun simctl terminate "$phone" com.apple.mobilesafari || true
+phone_build test-without-building "id=$phone" -resultBundlePath "$out/settings.xcresult" > "$out/settings.log" 2>&1 || { grep -E "error|not found" "$out/settings.log" | head; echo "TURNING ON FAILED"; }
 xcrun xcresulttool export attachments --path "$out/settings.xcresult" --output-path "$out/settings" >/dev/null 2>&1 || true
-xcrun simctl openurl "$phone" "https://www.instagram.com/setup"; sleep 8
+xcrun simctl openurl "$phone" "https://www.instagram.com/setup" || true; sleep 8
 page test warm
 page cookies cookies
 xcrun simctl terminate "$phone" com.apple.mobilesafari || true; sleep 3
