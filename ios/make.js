@@ -37,13 +37,14 @@ const files = {
 
 // Safari turns an excluded domain into "ignore the rules that follow". So the narrow rules must come first (higher priority), the wide one last.
 const types = ['sub_frame', 'stylesheet', 'script', 'image', 'font', 'xmlhttprequest', 'ping', 'media', 'websocket', 'other'];
-const from = { initiatorDomains: ['instagram.com'], resourceTypes: types };
+// A form sent into an empty frame has the frame (about:blank) as its sender in Safari, not Instagram. So the narrow rules name no sender: they hold only Instagram's own addresses.
+const own = { resourceTypes: types };
 const rules = [
-  { priority: 2, condition: { ...from, requestDomains: CLOSED } },
-  ...REPORTS.map((r) => ({ priority: 2, condition: { ...from, urlFilter: `||instagram.com${r}^` } })),
+  { priority: 2, condition: { ...own, requestDomains: CLOSED } },
+  ...REPORTS.map((r) => ({ priority: 2, condition: { ...own, urlFilter: `||instagram.com${r}^` } })),
   // A report address can also stand at the very end; "^" does not match there in every Safari.
-  ...REPORTS.map((r) => ({ priority: 2, condition: { ...from, urlFilter: `||instagram.com${r}|` } })),
-  { priority: 1, condition: { ...from, excludedRequestDomains: ALLOWED } },
+  ...REPORTS.map((r) => ({ priority: 2, condition: { ...own, urlFilter: `||instagram.com${r}|` } })),
+  { priority: 1, condition: { ...own, initiatorDomains: ['instagram.com'], excludedRequestDomains: ALLOWED } },
 ].map((r, i) => ({ id: i + 1, action: { type: 'block' }, ...r }));
 
 const site = ['*://*.instagram.com/*'];

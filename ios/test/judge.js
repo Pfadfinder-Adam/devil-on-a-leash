@@ -11,8 +11,8 @@ const control = read('control');
 if (control) {
   openAll('control', { ...control.page.open, ...control.page.shut });
   is('control: WebRTC there', control.page.rtc, 'function');
-  for (const f of ['plugin', 'written']) is('control: foreign frame arrives, ' + f, hosts(control).includes('www.facebook.com/' + f), true);
-  for (const p of ['/ajax/bz', '/ajax/falco/x', '/logging_client_events']) is('control: report arrives ' + p, hosts(control).includes('www.instagram.com' + p), true);
+  for (const f of ['plugin', 'written', 'form-submit', 'form-requestSubmit']) is('control: foreign frame arrives, ' + f, hosts(control).includes('www.facebook.com/' + f), true);
+  for (const p of ['/ajax/bz', '/ajax/falco/x', '/logging_client_events', '/ajax/bnzai', '/logging/falco']) is('control: report arrives ' + p, hosts(control).some((h) => h.split('?')[0] === 'www.instagram.com' + p), true);
 }
 for (const run of ['warm', 'cold']) {
   const r = read(run); if (!r) continue; const p = r.page;

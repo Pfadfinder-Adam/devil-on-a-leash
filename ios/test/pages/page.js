@@ -21,9 +21,17 @@
     data: JSON.parse('{"e":[{"id":1,"caption":{"text":"garden"}},{"id":2,"caption":{"text":"sea"}}]}').e.map((x) => x.id), agent: navigator.userAgent,
   };
   const written = document.createElement('div'); written.innerHTML = '<iframe src="https://www.facebook.com/written"></iframe>'; document.body.append(written); await wait(1500);
-  // The request rules alone, without the page script: a form, a beacon-like form and a script tag do not pass through fetch or XHR.
+  // The request rules alone, without the page script: a form, a picture and a script tag do not pass through fetch or XHR.
   const f = document.createElement('iframe'); f.name = 'post'; document.body.append(f);
   const form = document.createElement('form'); form.method = 'post'; form.target = 'post'; form.action = '/logging_client_events'; document.body.append(form); form.submit(); await wait(1500);
+  await picture('/ajax/bnzai?x=1');
+  const tag = document.createElement('script'); tag.src = '/logging/falco'; document.body.append(tag);
+  // A form with a foreign address into a frame: sent by script and by a button.
+  for (const how of ['submit', 'requestSubmit']) {
+    const t = document.createElement('iframe'); t.name = 'to-' + how; document.body.append(t);
+    const g = document.createElement('form'); g.method = 'post'; g.target = t.name; g.action = 'https://www.facebook.com/form-' + how; document.body.append(g); g[how]();
+  }
+  await wait(1500);
   await fetch('/result?run=' + run, { method: 'POST', body: JSON.stringify(see) });
   document.getElementById('out').textContent = 'finished ' + run + '\n' + JSON.stringify(see, null, 1);
 })();
