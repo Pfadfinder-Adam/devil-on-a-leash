@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; }
+body { font: -apple-system-body, 16px sans-serif; margin: 16px; min-width: 260px; }
+h1 { font-size: 1.25em; margin: 0 0 8px; }
+label { display: block; margin-bottom: 6px; }
+textarea { box-sizing: border-box; width: 100%; font: inherit; padding: 8px; }
+button { font: inherit; margin-top: 8px; padding: 10px 16px; min-height: 44px; }
+.small { font-size: .8em; opacity: .75; }

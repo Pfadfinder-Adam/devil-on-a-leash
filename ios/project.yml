@@ -1,0 +1,56 @@
+# Xcode project of the iPhone version. Run `node ios/make.js ios/build/extension`, then in ios/ `xcodegen`.
+name: DOL
+options:
+  bundleIdPrefix: app.guard.safari
+  deploymentTarget: { iOS: "18.4" }
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_DEBUG_DYLIB: "NO"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  DOL:
+    type: application
+    platform: iOS
+    sources: [app]
+    dependencies: [{ target: DOLExtension }]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.guard.safari, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon }
+    info:
+      path: build/App-Info.plist
+      properties:
+        CFBundleDisplayName: Devil on a Leash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+  DOLExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - handler
+      - { path: build/extension, buildPhase: resources }
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.guard.safari.extension }
+    info:
+      path: build/Extension-Info.plist
+      properties:
+        CFBundleDisplayName: Devil on a Leash
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler
+  DOLUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [uitest]
+    dependencies: [{ target: DOL }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: YES }
+schemes:
+  DOL:
+    build: { targets: { DOL: all, DOLUITests: [test] } }
+    test: { targets: [DOLUITests] }

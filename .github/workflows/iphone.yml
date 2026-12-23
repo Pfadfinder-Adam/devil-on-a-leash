@@ -1,0 +1,24 @@
+name: iPhone
+# Builds the iPhone version and tries it in Safari on Apple's iPhone simulator, against a stand-in for Instagram. The real website is not contacted.
+on:
+  pull_request:
+    paths: ['ios/**', 'app/src/main/assets/**', 'app/src/main/java/app/guard/web/HostPolicy.java', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: 'iphone-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: ios/test/simulator.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            ios/build/results
+            !ios/build/results/settings.xcresult
