@@ -1,0 +1,38 @@
+# Once a week: has Instagram changed its website? One look, without a login. If something changed, an issue is opened here.
+name: Watch Instagram
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: watch
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node webtest/watch.test.js
+      - name: Look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Instagram changed its website
+        run: |
+          code=0; node webtest/watch.js > look.txt || code=$?
+          cat look.txt
+          if [ "$code" = 1 ]; then
+            printf '\nFound by the weekly check. Look at it, fix DOL if needed, then run `node webtest/watch.js --learn`.\n' >> look.txt
+            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+            if [ -n "$open" ]; then gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file look.txt
+            else gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file look.txt; fi
+          fi
+          # 2 = Instagram did not let this computer look. The run turns red, so that nobody believes all is well.
+          [ "$code" != 2 ]

@@ -1,0 +1,8 @@
+[
+ "*.cdninstagram.com",
+ "POST www.instagram.com/ajax/bulk-route-definitions",
+ "POST www.instagram.com/ajax/route-definition",
+ "POST www.instagram.com/api/graphql",
+ "www.facebook.com",
+ "www.instagram.com"
+]

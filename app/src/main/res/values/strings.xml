@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name">Devil on a Leash</string>
+    <string name="bar">DOL is on</string>
+    <string name="bar_blocked">DOL is on · %1$d blocked</string>
+    <string name="menu_home">Go to Feed</string>
+    <string name="menu_reload">Reload Page</string>
+    <string name="menu_words">Edit Word Filter…</string>
+    <string name="menu_blocked">Show Blocked Connections…</string>
+    <string name="menu_reports_on">Usage reports: blocked</string>
+    <string name="menu_reports_off">Usage reports: allowed</string>
+    <string name="menu_erase">Delete Login and Data…</string>
+    <string name="menu_report">Does Not Work…</string>
+    <string name="report_title">What does not work?</string>
+    <string-array name="report_what">
+        <item>Login</item>
+        <item>Feed</item>
+        <item>Video or sound</item>
+        <item>Comments</item>
+        <item>Messages</item>
+        <item>Cookie window</item>
+        <item>Something else</item>
+    </string-array>
+    <string name="report_help">You need a GitHub account to send this.\n\nThis is all. DOL itself sends nothing. Open GitHub shows this text in your browser. You read it there and send it yourself. Everyone will see it, and your GitHub name with it. Do not add your Instagram name, passwords or messages.</string>
+    <string name="report_open">Open GitHub</string>
+    <string name="report_copy">Copy Text</string>
+    <string name="report_copied">Copied.</string>
+    <string name="menu_about">What DOL Does…</string>
+    <string name="words_title">Word Filter</string>
+    <string name="words_help">One word or phrase per line. Posts with it in the text are hidden. The start of a word is enough: “garden” also hides “gardening”. Words only spoken or drawn in a video are not found.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="blocked_title">Blocked Since Start</string>
+    <string name="blocked_none">Nothing blocked yet.</string>
+    <string name="blocked_help">Tap an address to allow it until you close DOL. Do this only if something you need does not work, for example a security check at login.</string>
+    <string name="allow_title">Allow %1$s?</string>
+    <string name="allow_text">Instagram will be able to contact this address until you close DOL.</string>
+    <string name="allow">Allow</string>
+    <string name="link_title">Leave Instagram?</string>
+    <string name="link_text">This link opens in your browser:\n\n%1$s</string>
+    <string name="link_open">Open in Browser</string>
+    <string name="link_none">No app can open this link.</string>
+    <string name="link_app">DOL stopped the page from opening another app.</string>
+    <string name="file_off">DOL has no access to your files.</string>
+    <string name="erase_title">Delete login and data?</string>
+    <string name="erase_text">You will be logged out here. Your Instagram account stays as it is. The word filter stays.</string>
+    <string name="erase">Delete</string>
+    <string name="old_title">DOL cannot protect you here</string>
+    <string name="old_text">The system part “Android System WebView” is too old. Update it in the Play Store, then open DOL again. Nothing was loaded.</string>
+    <string name="offline">No connection. Tap the bar at the top, then Reload Page.</string>
+    <string name="crashed">The page stopped twice. Tap the bar at the top, then Go to Feed.</string>
+    <string name="about_title">What DOL Does</string>
+    <string name="about_text">Instagram gets only what you give it.\n\nDOL (Devil on a Leash) shows the Instagram website and nothing else.\n\nClosed: microphone, camera, contacts, location, files, other apps, addresses that are not Instagram\'s, usage reports. When you leave DOL, its connections are cut.\n\nCookies: DOL answers Instagram\'s cookie window for you and refuses everything optional. The cookies for login and security stay, without them you cannot log in.\n\nNot closed: what you do inside Instagram. Instagram still sees what you watch, like, write and send, and your internet address.\n\nDOL sends nothing to its author and has no server. To remove it, uninstall it like any app.\n\nDOL is not made by, approved by or connected with Instagram or Meta. Meta can limit or close an account that is used with an app like this.</string>
+</resources>
