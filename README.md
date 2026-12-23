@@ -46,7 +46,7 @@ A new version installs over the old one. Your login and your words stay.
 About 1,650 different cases run on copies of pages, and a few checks run against the real website without a login.
 They ran in desktop Chromium, not in Android's own web engine.
 
-The website can change any day. Once a week a computer at GitHub opens it without a login and compares: is the cookie window refused, are the reports stopped, are there new addresses? If something changed, it opens an issue here. It cannot see what is behind the login.
+The website can change any day. `webtest/watch.js` opens it without a login and compares: is the cookie window refused, are the reports stopped, are there new addresses? It cannot see what is behind the login.
 
 Something is broken? Menu > *Does Not Work…*. DOL writes three facts: what does not work, the version of DOL, the version of Android.
 You see the text, and you send it yourself. For that you need a GitHub account.
@@ -80,7 +80,7 @@ For a signed release: `GUARD_KEYS=<folder with guard.jks and password.txt> gradl
 
 Test: `gradle :app:testDebugUnitTest :app:lintDebug`, then with Node and Playwright `node webtest/filter.test.js`, `node webtest/cookies.test.js`
 and `node webtest/many.test.js cookies` (also `locks`, `words`, `reports`). `node webtest/gate.test.js` and `node webtest/watch.js` contact the real website: use them rarely.
-GitHub switches the weekly check off after 60 days without a change in a public repository. Then switch it on again under Actions.
+`watch.js` works from a home computer. Instagram refuses the computers of GitHub (answer 429), so there is no automatic check here.
 
 Why a gate and not only `shouldInterceptRequest`: Chromium's own guide says that this function is not a reliable lock.
 Why addresses inside the phone are closed: Meta's web code reached its apps through them until June 2025 ([Local Mess](https://localmess.github.io/)).
