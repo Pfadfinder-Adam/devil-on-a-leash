@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +23,7 @@ import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -51,6 +53,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * The only screen: a bar with the menu, and the Instagram website under it. Joins the other modules, decides nothing itself.
@@ -58,10 +62,11 @@ import java.util.TreeMap;
  * Gives: the page, the menu, the dialogs.
  * Errors: a too old web engine or no gate shows a message and loads nothing.
  * Proved by: ManifestTest (its settings); the screen itself only on a phone.
- * Not inside: rules for hosts (HostPolicy), addresses (Steps), refusals (Refusals), engine settings (WebLocks), the page script (PageScript), the report text (Report).
+ * Not inside: rules for hosts (HostPolicy), addresses (Steps), refusals (Refusals), which files (PhotoRules), clean copies (PhotoCopy), engine settings (WebLocks), the page script (PageScript), the report text (Report).
  */
 public final class MainActivity extends Activity {
     private static final String HOME = "https://www.instagram.com/";
+    private static final int PHOTOS = 1;
 
     private final HostPolicy policy = new HostPolicy();
     private final Map<String, Integer> blocked = new TreeMap<>();
@@ -74,12 +79,19 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenDone;
     private ScriptHandler script;
     private volatile boolean blockReports;
+    private boolean allowPhotos;
+    private boolean uploadAsked;
+    /** The page waits for this answer while the user chooses photos. */
+    private ValueCallback<Uri[]> waiting;
+    private final ExecutorService copies = Executors.newSingleThreadExecutor();
     private final RestartLimit restarts = new RestartLimit();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("guard", MODE_PRIVATE);
         blockReports = prefs.getBoolean("reports", true);
+        allowPhotos = prefs.getBoolean("photos", false);
+        copies.execute(() -> PhotoCopy.deleteAll(PhotoProvider.folder(this))); // Left over from the last time.
         buildScreen();
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)
                 || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -137,6 +149,10 @@ public final class MainActivity extends Activity {
     private void count(String host) {
         blocked.merge(host, 1, Integer::sum);
         showCount();
+        if (allowPhotos && !uploadAsked && HostPolicy.isPhotoUpload(host)) {
+            uploadAsked = true; // Once until DOL is closed; the list of blocked connections stays.
+            askToAllow(host, R.string.upload_text);
+        }
     }
 
     private void showCount() {
@@ -241,7 +257,7 @@ public final class MainActivity extends Activity {
     }
 
     private final class Chrome extends Refusals {
-        Chrome() { super(() -> toast(R.string.file_off)); }
+        Chrome() { super(MainActivity.this::choosePhotos, () -> toast(allowPhotos ? R.string.file_only_photos : R.string.file_off)); }
 
         @Override public void onShowCustomView(View v, CustomViewCallback done) {
             if (fullscreen != null) { done.onCustomViewHidden(); return; }
@@ -253,6 +269,73 @@ public final class MainActivity extends Activity {
         }
 
         @Override public void onHideCustomView() { leaveFullscreen(); }
+    }
+
+    // ---------- photos ----------
+
+    /** Android shows the gallery itself, outside DOL. DOL learns only which photos were tapped, and needs no right for it. */
+    private boolean choosePhotos(ValueCallback<Uri[]> done, WebChromeClient.FileChooserParams p) {
+        PhotoRules.Answer answer = PhotoRules.answer(allowPhotos, p.getMode(), p.getAcceptTypes());
+        if (answer == PhotoRules.Answer.REFUSE) return false;
+        boolean several = answer == PhotoRules.Answer.SEVERAL;
+        Intent picker = new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*");
+        if (several) picker.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, PhotoRules.MOST);
+        Intent older = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, several);
+        answerPage(null);
+        for (Intent i : new Intent[]{picker, older}) {
+            try {
+                startActivityForResult(i, PHOTOS);
+                waiting = done;
+                return true;
+            } catch (ActivityNotFoundException e) { /* Android 10 to 12 may not have the new one. */ }
+        }
+        return false;
+    }
+
+    private void answerPage(Uri[] photos) {
+        ValueCallback<Uri[]> done = waiting;
+        waiting = null;
+        if (done != null) done.onReceiveValue(photos);
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PHOTOS || waiting == null) return;
+        List<Uri> chosen = new ArrayList<>();
+        if (result == RESULT_OK && data != null) {
+            ClipData many = data.getClipData();
+            if (many != null) for (int i = 0; i < many.getItemCount() && i < PhotoRules.MOST; i++) chosen.add(many.getItemAt(i).getUri());
+            else if (data.getData() != null) chosen.add(data.getData());
+        }
+        if (chosen.isEmpty()) { answerPage(null); return; }
+        ValueCallback<Uri[]> mine = waiting;
+        copies.execute(() -> {
+            List<Uri> clean = new ArrayList<>();
+            for (Uri u : chosen) {
+                try {
+                    clean.add(PhotoProvider.address(PhotoCopy.make(getContentResolver(), u, PhotoProvider.folder(this))));
+                } catch (IOException e) { /* Told below. The original is never handed over instead. */ }
+            }
+            runOnUiThread(() -> {
+                if (waiting != mine) return;
+                if (clean.size() < chosen.size()) toast(R.string.photo_broken);
+                answerPage(clean.isEmpty() ? null : clean.toArray(new Uri[0]));
+            });
+        });
+    }
+
+    private void switchPhotos() {
+        if (allowPhotos) { setPhotos(false); return; }
+        new AlertDialog.Builder(this).setTitle(R.string.photos_title).setMessage(R.string.photos_text)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.allow, (d, w) -> setPhotos(true)).show();
+    }
+
+    private void setPhotos(boolean on) {
+        allowPhotos = on;
+        prefs.edit().putBoolean("photos", on).apply();
+        toast(on ? R.string.menu_photos_on : R.string.menu_photos_off);
     }
 
     private void leaveFullscreen() {
@@ -277,7 +360,7 @@ public final class MainActivity extends Activity {
         if (web == null) return;
         CharSequence[] items = {
                 getString(R.string.menu_home), getString(R.string.menu_reload), getString(R.string.menu_words), getString(R.string.menu_blocked),
-                getString(blockReports ? R.string.menu_reports_on : R.string.menu_reports_off), getString(R.string.menu_erase), getString(R.string.menu_report), getString(R.string.menu_about)};
+                getString(blockReports ? R.string.menu_reports_on : R.string.menu_reports_off), getString(allowPhotos ? R.string.menu_photos_on : R.string.menu_photos_off), getString(R.string.menu_erase), getString(R.string.menu_report), getString(R.string.menu_about)};
         new AlertDialog.Builder(this).setTitle(R.string.app_name).setItems(items, (d, i) -> {
             switch (i) {
                 case 0: web.loadUrl(HOME); break;
@@ -285,8 +368,9 @@ public final class MainActivity extends Activity {
                 case 2: editWords(); break;
                 case 3: showBlocked(); break;
                 case 4: switchReports(); break;
-                case 5: erase(); break;
-                case 6: askWhat(); break;
+                case 5: switchPhotos(); break;
+                case 6: erase(); break;
+                case 7: askWhat(); break;
                 default: new AlertDialog.Builder(this).setTitle(R.string.about_title).setMessage(R.string.about_text).setPositiveButton(R.string.close, null).show();
             }
         }).show();
@@ -323,10 +407,14 @@ public final class MainActivity extends Activity {
         b.setView(help).setItems(rows, (d, i) -> {
             String host = hosts.get(i);
             if (host.contains("/")) { switchReports(); return; }
-            new AlertDialog.Builder(this).setTitle(getString(R.string.allow_title, host)).setMessage(R.string.allow_text)
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.allow, (x, y) -> { policy.allowForSession(host); web.reload(); }).show();
+            askToAllow(host, R.string.allow_text);
         }).show();
+    }
+
+    private void askToAllow(String host, int text) {
+        new AlertDialog.Builder(this).setTitle(getString(R.string.allow_title, host)).setMessage(text)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.allow, (x, y) -> { policy.allowForSession(host); web.reload(); }).show();
     }
 
     private void switchReports() {
@@ -361,6 +449,7 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.erase, (d, w) -> {
                     WebStorage.getInstance().deleteAllData();
+                    copies.execute(() -> PhotoCopy.deleteAll(PhotoProvider.folder(this)));
                     web.clearCache(true);
                     web.clearHistory();
                     CookieManager.getInstance().removeAllCookies(ok -> {
@@ -386,6 +475,9 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        answerPage(null);
+        copies.execute(() -> PhotoCopy.deleteAll(PhotoProvider.folder(this)));
+        copies.shutdown();
         if (web != null) { root.removeView(web); web.destroy(); }
         if (proxy != null) proxy.close();
         super.onDestroy();

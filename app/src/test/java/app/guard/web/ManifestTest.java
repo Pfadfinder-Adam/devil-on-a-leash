@@ -20,8 +20,19 @@ public class ManifestTest {
     /** No part starts with the phone, looks for other apps or can be woken by them. */
     @Test public void nothingStartsByItselfAndNoOtherAppsAreLookedFor() throws Exception {
         String m = read("AndroidManifest.xml");
-        for (String no : new String[]{"<receiver", "<service", "<provider", "<queries", "BOOT_COMPLETED", "sharedUserId"}) assertFalse(no, m.contains(no));
+        for (String no : new String[]{"<receiver", "<service", "<queries", "BOOT_COMPLETED", "sharedUserId"}) assertFalse(no, m.contains(no));
         assertEquals(2, m.split("<activity").length);
+        assertEquals("one provider: clean copies of photos, closed for other apps", 2, m.split("<provider").length);
+        assertTrue(m.matches("(?s).*<provider android:name=\"\\.PhotoProvider\"[^>]*android:exported=\"false\" android:grantUriPermissions=\"false\" />.*"));
+        assertTrue(m.contains("android:authorities=\"" + PhotoProvider.AUTHORITY + "\""));
+    }
+
+    /** Photos are off until the user allows them, and the original is never handed to the page. */
+    @Test public void photosAreOffAtFirstAndOnlyCopiesGoOut() throws Exception {
+        String a = read("java/app/guard/web/MainActivity.java");
+        assertTrue(a.contains("prefs.getBoolean(\"photos\", false)"));
+        assertTrue(a.contains("clean.add(PhotoProvider.address(PhotoCopy.make("));
+        assertFalse(a.contains("parseResult"));
     }
 
     /** Bug: Android 16 closed the app at "back" instead of going back in the page. */

@@ -60,6 +60,9 @@ final class HostPolicy {
         return false;
     }
 
+    /** Meta's address for sending files. It belongs to Facebook, so it stays closed until the user says yes. */
+    static boolean isPhotoUpload(String host) { return clean(host).matches("rupload([.-][a-z0-9.-]+)?\\.facebook\\.com"); }
+
     private static boolean under(String host, String parent) {
         return host.equals(parent) || host.endsWith("." + parent);
     }

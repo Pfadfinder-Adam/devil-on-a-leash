@@ -8,6 +8,13 @@
     <string name="menu_blocked">Show Blocked Connections…</string>
     <string name="menu_reports_on">Usage reports: blocked</string>
     <string name="menu_reports_off">Usage reports: allowed</string>
+    <string name="menu_photos_on">Photos from gallery: allowed</string>
+    <string name="menu_photos_off">Photos from gallery: not allowed</string>
+    <string name="photos_title">Allow photos?</string>
+    <string name="photos_text">When you tap a photo button in Instagram, Android opens your gallery. You choose the photos there.\n\nInstagram gets only the photos you choose. Neither Instagram nor DOL can see the rest of your gallery.\n\nDOL gives Instagram a new copy without place, time, phone model and file name. Your photo stays as it is.\n\nPhotos only, no videos.</string>
+    <string name="photo_broken">A photo could not be read and was left out.</string>
+    <string name="file_only_photos">DOL hands over photos only.</string>
+    <string name="upload_text">Instagram wants to send your photo through this address. It belongs to Facebook, the same company. If you allow it, it is open until you close DOL. The page reloads; then send the photo again.</string>
     <string name="menu_erase">Delete Login and Data…</string>
     <string name="menu_report">Does Not Work…</string>
     <string name="report_title">What does not work?</string>
@@ -41,7 +48,7 @@
     <string name="link_open">Open in Browser</string>
     <string name="link_none">No app can open this link.</string>
     <string name="link_app">DOL stopped the page from opening another app.</string>
-    <string name="file_off">DOL has no access to your files.</string>
+    <string name="file_off">Photos are not allowed. To change it: tap the bar at the top, then Photos from gallery.</string>
     <string name="erase_title">Delete login and data?</string>
     <string name="erase_text">You will be logged out here. Your Instagram account stays as it is. The word filter stays.</string>
     <string name="erase">Delete</string>
@@ -50,5 +57,5 @@
     <string name="offline">No connection. Tap the bar at the top, then Reload Page.</string>
     <string name="crashed">The page stopped twice. Tap the bar at the top, then Go to Feed.</string>
     <string name="about_title">What DOL Does</string>
-    <string name="about_text">Instagram gets only what you give it.\n\nDOL (Devil on a Leash) shows the Instagram website and nothing else.\n\nClosed: microphone, camera, contacts, location, files, other apps, addresses that are not Instagram\'s, usage reports. When you leave DOL, its connections are cut.\n\nCookies: DOL answers Instagram\'s cookie window for you and refuses everything optional. The cookies for login and security stay, without them you cannot log in.\n\nNot closed: what you do inside Instagram. Instagram still sees what you watch, like, write and send, and your internet address.\n\nDOL sends nothing to its author and has no server. To remove it, uninstall it like any app.\n\nDOL is not made by, approved by or connected with Instagram or Meta. Meta can limit or close an account that is used with an app like this.</string>
+    <string name="about_text">Instagram gets only what you give it.\n\nDOL (Devil on a Leash) shows the Instagram website and nothing else.\n\nClosed: microphone, camera, contacts, location, files, gallery, other apps, addresses that are not Instagram\'s, usage reports. When you leave DOL, its connections are cut.\n\nPhotos: off until you allow them. Then Instagram gets clean copies of the photos you choose, and nothing else from your gallery.\n\nCookies: DOL answers Instagram\'s cookie window for you and refuses everything optional. The cookies for login and security stay, without them you cannot log in.\n\nNot closed: what you do inside Instagram. Instagram still sees what you watch, like, write and send, and your internet address.\n\nDOL sends nothing to its author and has no server. To remove it, uninstall it like any app.\n\nDOL is not made by, approved by or connected with Instagram or Meta. Meta can limit or close an account that is used with an app like this.</string>
 </resources>

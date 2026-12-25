@@ -8,7 +8,8 @@ import org.junit.Test;
 
 public class RefusalsTest {
     private int told;
-    private final Refusals r = new Refusals(() -> told++);
+    private boolean allowed;
+    private final Refusals r = new Refusals((done, p) -> allowed, () -> told++);
 
     @Test public void microphoneAndCameraAreDenied() {
         PermissionRequest q = mock(PermissionRequest.class);
@@ -28,6 +29,14 @@ public class RefusalsTest {
         assertTrue(r.onShowFileChooser(null, done, null));
         verify(done).onReceiveValue(null);
         assertEquals(1, told);
+    }
+
+    @SuppressWarnings("unchecked") @Test public void allowedPhotosAreAnsweredLater() {
+        allowed = true;
+        ValueCallback<Uri[]> done = mock(ValueCallback.class);
+        assertTrue(r.onShowFileChooser(null, done, null));
+        verifyNoInteractions(done);
+        assertEquals(0, told);
     }
 
     @Test public void noNewWindows() { assertFalse(r.onCreateWindow(null, false, true, null)); }

@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'app.guard.web'
     compileSdk 36
-    defaultConfig { applicationId 'app.guard.web'; minSdk 29; targetSdk 36; versionCode 5; versionName '0.5'; resValue 'string', 'version', '0.5' }
+    defaultConfig { applicationId 'app.guard.web'; minSdk 29; targetSdk 36; versionCode 6; versionName '0.6'; resValue 'string', 'version', '0.6' }
     signingConfigs { own {
         def dir = System.getenv('GUARD_KEYS')
         if (dir) { storeFile file("$dir/guard.jks"); storePassword new File(dir, 'password.txt').text.trim(); keyAlias 'guard'; keyPassword storePassword }

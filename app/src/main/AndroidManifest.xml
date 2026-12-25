@@ -18,6 +18,8 @@
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <!-- Off: it asks Google about addresses. The guard opens only Instagram's own hosts. -->
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <!-- Clean copies of chosen photos, for DOL's own web engine only. -->
+        <provider android:name=".PhotoProvider" android:authorities="app.guard.web.photos" android:exported="false" android:grantUriPermissions="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

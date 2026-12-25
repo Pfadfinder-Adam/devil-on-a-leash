@@ -4,10 +4,11 @@
 
 An Android app that shows the Instagram website and closes everything else. You can scroll, watch, read, like, comment and write messages.
 
-- **It asks for no rights.** No microphone, no camera, no contacts, no place, no files. Only the internet.
+- **It asks for no rights.** No microphone, no camera, no contacts, no place, no gallery. Only the internet.
 - **It answers the cookie window for you** and refuses everything optional.
 - **It stops the reports** that say how long you look at a post and where you tap.
 - **It closes other addresses.** Facebook, advertising companies and addresses inside your phone cannot be reached from it.
+- **Photos only if you want.** Off at first. Switch it on in the menu, and Android lets you choose photos. Instagram gets copies of these photos without place, time, phone model and file name, and sees nothing else of your gallery.
 - **It stops when you leave.** The connections are cut, nothing runs in the background.
 - **You can hide words.** Posts with your words in the text are covered.
 - **It counts.** The bar at the top shows how much was blocked. Tap it for the list and the menu.
@@ -37,7 +38,7 @@ A new version installs over the old one. Your login and your words stay.
 
 - Instagram still sees what you search, open, like, write and send, and your internet address.
 - The cookies for login stay. Without them you cannot log in.
-- No notifications, no calls, no voice messages, no sending of photos.
+- No notifications, no calls, no voice messages, no sending of videos.
 - The website still sees the size of your screen, the memory and the number of processor cores.
 - The word filter reads text. It does not find words that are only spoken or drawn in a video.
 
@@ -66,6 +67,7 @@ Java, one library (androidx.webkit).
 | HostPolicy.java | allowed hosts, closed hosts, usage report paths |
 | Links.java, Steps.java | clean links; what happens when the page wants to go somewhere else |
 | Refusals.java | says no to microphone, camera, location, files, new windows |
+| PhotoRules.java, PhotoCopy.java, JpegStrip.java, PhotoProvider.java | chosen photos: is it allowed, make a clean copy, hand it to the page |
 | WebLocks.java | settings of the web engine, hides the phone model |
 | PageScript.java | joins the three page scripts, fills in the words |
 | Report.java | the text of *Does Not Work* |
