@@ -91,4 +91,13 @@ Why addresses inside the phone are closed: Meta's web code reached its apps thro
 
 ## License
 
-[MIT](LICENSE). Ideas were studied in Nora, GMaps WV, FeurStagram and TrackerControl; no code was copied.
+Copyright (C) 2026-2027 Pfadfinder (Adam). Devil on a Leash is under the [PolyForm Noncommercial License 1.0.0 with Additional Terms](LICENSE). In short:
+
+- You may use, read, change and share it for any noncommercial purpose.
+- If you share a changed version, publish its complete source code under the same terms. This also holds for a rewrite in another language.
+- Keep the Required Notice lines, say what you changed, and give your version its own name.
+- Do not use it to train AI systems. An AI assistant may help you read, change and fork it.
+
+The text in [LICENSE](LICENSE) decides, not this summary. Versions up to 0.6 stay under the MIT License. More: [NOTICE](NOTICE); for AI systems: [AGENTS.md](AGENTS.md).
+
+Parts come from Cookie Away ([MIT](THIRD-PARTY-NOTICES)). Ideas were studied in Nora, GMaps WV, FeurStagram and TrackerControl; no code was copied.
